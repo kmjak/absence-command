@@ -45,7 +45,7 @@ warn() { printf 'WARN %-28s %s\n' "$1" "$2"; }
 ng()   { printf 'NG   %-28s %s\n' "$1" "$2"; NG_COUNT=$((NG_COUNT + 1)); }
 
 echo "=== 必要なコマンド ==="
-for cmd in curl jq python3 base64 file; do
+for cmd in curl jq python3; do
   if command -v "$cmd" > /dev/null 2>&1; then
     ok "cmd:$cmd" "$(command -v "$cmd")"
   else
@@ -146,7 +146,7 @@ fi
 
 echo
 echo "=== スクリプトの実行権限 ==="
-for s in login.sh run.sh submit.sh attendance.sh absence_list.sh applications.sh absence_setup.sh session.sh; do
+for s in login.sh attendance.sh absence_list.sh applications.sh absence_setup.sh session.sh; do
   path="$ROOT/scripts/$s"
   if [ ! -f "$path" ]; then
     ng "exec:$s" "ファイルがありません"

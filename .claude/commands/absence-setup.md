@@ -50,7 +50,7 @@
 `.env` に URL・ログインID・パスワードがまだ無い状態では PHPSESSID を取得できません。
 その場合は Step 3 で先にそれらを設定してから、もう一度 `--fix` を実行してください。
 
-`cmd:*` の `NG`（`curl` / `jq` / `python3` / `base64` / `file` が無い）は自動修復できません。
+`cmd:*` の `NG`（`curl` / `jq` / `python3` が無い）は自動修復できません。
 表示されたインストールコマンド（macOS なら `brew install <コマンド名>`）をユーザーに案内し、
 インストールが済んでから再度 `/absence setup` を実行してもらってください。
 
@@ -141,6 +141,28 @@ PHPSESSID を明示的に取り直したいときは以下が使えます:
 
 ---
 
+## Step 5.5: Chrome の接続確認
+
+公欠申請の送信は Google Chrome を Claude in Chrome 拡張機能で操作して行うため、接続できるかを確認します。
+`--check` の場合も、この確認だけは行って結果に含めてください（設定は変更しません）。
+
+`mcp__claude-in-chrome__tabs_context_mcp` を呼んでください（ツールが deferred の場合は ToolSearch で読み込んでから）。
+
+- 成功した場合 → `Chrome 連携 OK`。
+- 「Browser extension is not connected」などで失敗した場合 → `Chrome 連携 NG` とし、以下を案内してください:
+  1. **Google Chrome** に Claude 拡張機能（https://claude.ai/chrome）を入れる
+  2. 拡張機能で Claude Code と同じアカウントの claude.ai にログインする
+  3. 入れた直後でつながらない場合は Chrome を再起動する
+  4. **Arc など Chrome 以外のブラウザでは、拡張機能を入れても接続できない**ので Google Chrome を使う
+
+Chrome 連携が NG でも `/absence-list`（欠席一覧の表示）は使えますが、`/absence` での申請はできません。
+
+ポータルへのログインは申請のたびに Chrome 上でユーザー本人が行います
+（ログイン画面: `<STUDENT_PORTAL_URL>/PortalManagementWeb/html/login.html?lsc=OCA`）。
+Claude がブラウザに ID・パスワードを入力することはありません。
+
+---
+
 ## Step 6: 完了サマリ
 
 最後に以下の形式で結果をまとめて提示してください。
@@ -154,6 +176,7 @@ PHPSESSID を明示的に取り直したいときは以下が使えます:
   時間割              OK（12コマ）
   スクリプト権限      OK
   ポータル疎通        OK
+  Chrome 連携         OK
 
 次に使えるコマンド:
   /absence-list   欠席になっている日付の一覧を表示

@@ -6,6 +6,18 @@
 
 - [Claude Code](https://claude.ai/code)
 - `curl` / `jq` / `python3`
+- **Google Chrome と [Claude in Chrome](https://claude.ai/chrome) 拡張機能**（`/absence` での申請に必須）
+
+> **申請は Chrome 経由でしか送れません。**
+> 申請フォームの送信は、Claude Code が Google Chrome を Claude in Chrome 拡張機能で操作して行います。
+> 拡張機能を Chrome に入れ、Claude Code と同じアカウントで claude.ai にログインしておいてください。
+> Arc など Chrome 以外のブラウザでは、拡張機能を入れても Claude Code から接続できません。
+>
+> ポータルへのログインは Chrome 上でご自身で行います（Claude はパスワードを入力しません）。
+> ログイン画面: `<STUDENT_PORTAL_URL>/PortalManagementWeb/html/login.html?lsc=OCA`
+>
+> 以前は curl で申請APIに直接 POST していましたが、2026-10-31 以降ポータルがこれを 403 で拒否するため、
+> ブラウザ操作に切り替えました。欠席一覧・申請状況の取得（`/absence-list`）は今も API 経由で、Chrome なしで動きます。
 
 ---
 
@@ -92,7 +104,7 @@ cp data/timetable.example.md data/timetable.md
 #### 4. スクリプトに実行権限を付与
 
 ```bash
-chmod +x scripts/login.sh scripts/run.sh scripts/submit.sh scripts/attendance.sh scripts/absence_list.sh scripts/applications.sh scripts/absence_setup.sh scripts/session.sh
+chmod +x scripts/login.sh scripts/attendance.sh scripts/absence_list.sh scripts/applications.sh scripts/absence_setup.sh scripts/session.sh
 ```
 
 ---
@@ -115,6 +127,7 @@ Claude Code を起動し、用途に応じて以下のいずれかのコマン�
 3. **`.env` の入力** — 未設定・雛形のままの項目だけを対話で埋める
 4. **時間割の作成** — `data/timetable.md` / `data/weekdays.md` を整える
 5. **疎通確認** — 実際にポータルへアクセスして出欠データが取れるか確認
+6. **Chrome 連携の確認** — Claude in Chrome 拡張機能につながるか確認
 
 ### `/absence` — 手動で公欠申請
 
@@ -128,7 +141,7 @@ Claude Code を起動し、用途に応じて以下のいずれかのコマン�
 2. **授業選択** — 該当日の授業が一覧表示されるので番号を選択（複数可）
 3. **証明写真** — ファイルパスを入力（任意）
 4. **理由入力** — 自分で入力 or 写真をもとにClaudeが自動生成
-5. **申請実行** — 自動的にポータルへ送信
+5. **申請実行** — Claude が Chrome で申請フォームに入力・写真を添付して送信（ログインはご自身で）
 6. **ログ保存** — `logs/log/` に申請内容が保存されます
 
 ### `/absence-list` — 欠席日の一覧を申請ステータス付きで出力
@@ -196,10 +209,8 @@ Claude Code を起動し、用途に応じて以下のいずれかのコマン�
 │   ├── timetable.example.md
 │   └── weekdays.md             # 授業がある曜日
 ├── scripts/
-│   ├── login.sh                # ポータルへのログインスクリプト
+│   ├── login.sh                # ポータルへのログインスクリプト（API取得用）
 │   ├── session.sh              # ログインしてPHPSESSIDを取得し .env に自動設定
-│   ├── run.sh                  # .env読み込みラッパー（申請送信）
-│   ├── submit.sh               # ポータルへのHTTP POSTスクリプト
 │   ├── attendance.sh           # 出欠データ取得（欠席日一覧の取得元）
 │   ├── applications.sh         # 公欠届の申請データ取得（申請ステータスの取得元）
 │   ├── absence_list.sh         # 欠席日を範囲指定でステータス付き整形表示
